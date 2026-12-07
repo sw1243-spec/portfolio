@@ -2057,3 +2057,139 @@ textarea.form-input::-webkit-resizer { display: none; }
   .article-title { font-size: 22px !important; margin-bottom: 10px !important; }
   .article-title::after { background: #e8b53f !important; }
 }
+
+/* ─────────────────────────────────────────────────────────
+   DETAILS — background terminal, spotlight, nav indicator, etc.
+   Molten Metal background ported from React Bits (MIT + Commons Clause, David Haz)
+   ───────────────────────────────────────────────────────── */
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.bg-canvas canvas { display: block; width: 100%; height: 100%; }
+
+/* Sliding underline under the active nav link */
+.navbar-list { position: relative; }
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  border-radius: 2px;
+  background: var(--orange-yellow-crayola);
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), width 0.35s cubic-bezier(.2,.8,.2,1);
+}
+
+/* One-time shine across the role tag */
+.info-content .title {
+  background-image: linear-gradient(110deg, transparent 30%, hsla(45, 100%, 72%, 0.35) 50%, transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 60% 100%;
+  background-position: -150% 0;
+}
+
+/* Star border on the resume button: a light runs around the 1px edge */
+@property --sb-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+#resume-download {
+  background:
+    conic-gradient(from var(--sb-angle), transparent 0 72%, hsla(45, 100%, 72%, 0.9) 86%, transparent 100%),
+    var(--border-gradient-onyx);
+}
+#resume-download:hover { background: var(--bg-gradient-yellow-1); }
+
+/* Magnet target needs to be transformable */
+.social-item .social-link {
+  display: inline-block;
+  transition: color var(--transition-1), transform 0.25s cubic-bezier(.2,.8,.2,1);
+}
+
+.project-item-icon-box { z-index: 2; }
+
+/* Press feedback: things you click sink slightly, like a real button */
+.form-btn,
+.navbar-link,
+.project-img {
+  transition: var(--transition-1), transform 0.12s ease;
+}
+.form-btn:active,
+.navbar-link:active { transform: scale(0.97); }
+
+/* Tilted card: --rx/--ry come from details.js on desktop pointers */
+.project-img {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.project-item > a:active .project-img {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Spotlight that follows the cursor inside cards */
+  .service-item::after,
+  .project-img::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), hsla(45, 100%, 72%, 0.12), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .service-item::after { z-index: -1; }
+  .project-img::after { inset: 0; z-index: 1; }
+  .service-item:hover::after,
+  .project-item > a:hover .project-img::after { opacity: 1; }
+
+  /* Avatar is a cutout photo, so a soft rim glow instead of a glare band */
+  .avatar-box img { transition: filter 0.4s ease, transform 0.4s ease; }
+  .avatar-box:hover img {
+    filter: drop-shadow(0 0 14px hsla(45, 100%, 72%, 0.28));
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .info-content .title { animation: title-shine 1.4s 0.9s ease-out both; }
+  #resume-download { animation: star-border 4s linear infinite; }
+  #resume-download:hover { animation-play-state: paused; }
+
+  article.active .timeline-item,
+  article.active .service-item {
+    animation: rise 0.5s cubic-bezier(.2,.8,.2,1) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+  }
+
+  /* Portfolio cards rise in order (replaces the template's scale-up pop) */
+  article.active .project-item.active {
+    animation: rise 0.5s cubic-bezier(.2,.8,.2,1) backwards;
+    animation-delay: calc(var(--i, 0) * 50ms + 60ms);
+  }
+
+  /* Section title comes into focus when its tab opens */
+  article.active .article-title { animation: blur-in 0.6s ease-out backwards; }
+}
+@keyframes blur-in {
+  from { opacity: 0; filter: blur(8px); transform: translateY(6px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+@keyframes title-shine { to { background-position: 250% 0; } }
+@keyframes star-border { to { --sb-angle: 360deg; } }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media print {
+  .bg-canvas, .nav-indicator { display: none !important; }
+  .info-content .title, article.active .timeline-item, article.active .service-item,
+  article .project-item, article .article-title { animation: none !important; }
+  .project-img { transform: none !important; }
+}
