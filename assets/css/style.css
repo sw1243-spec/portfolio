@@ -2102,6 +2102,9 @@ textarea.form-input::-webkit-resizer { display: none; }
   background:
     conic-gradient(from var(--sb-angle), transparent 0 72%, hsla(45, 100%, 72%, 0.9) 86%, transparent 100%),
     var(--border-gradient-onyx);
+  /* The template right-aligns .form-btn at >=768px for the contact form; the sidebar button spans full width */
+  width: 100%;
+  margin-left: 0;
 }
 #resume-download:hover { background: var(--bg-gradient-yellow-1); }
 
